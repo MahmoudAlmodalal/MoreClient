@@ -1,26 +1,15 @@
+FROM node:22-slim
 
-# Use an official Node.js runtime as a parent image
-FROM node:20-slim
-
-# Set the working directory in the container
 WORKDIR /app/frontend
 
-# Copy package.json and pnpm-lock.yaml to install dependencies
-COPY MoreClient/package.json MoreClient/pnpm-lock.yaml ./MoreClient/
-COPY pnpm-workspace.yaml .
+COPY MoreClient/package.json MoreClient/pnpm-lock.yaml MoreClient/pnpm-workspace.yaml ./
+RUN npm install --global pnpm@11.21.0 \
+    && pnpm install --frozen-lockfile
 
-# Install pnpm globally and then install dependencies
-RUN npm install -g pnpm
-RUN pnpm install --dir MoreClient
+COPY MoreClient/ ./
+ARG NEXT_PUBLIC_API_URL=http://localhost:8000
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+RUN pnpm run build
 
-# Copy the rest of the frontend application code
-COPY MoreClient/ ./MoreClient/
-
-# Build the Next.js application
-RUN pnpm --dir MoreClient run build
-
-# Expose the port the app runs on
 EXPOSE 5001
-
-# Start the Next.js application
-CMD ["pnpm", "--dir", "MoreClient", "run", "start"]
+CMD ["pnpm", "run", "start"]

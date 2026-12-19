@@ -134,3 +134,15 @@ Thumbs.db
 Desktop.ini
 
 CLAUDE.md
+
+# Secrets hardening (2026-12-19): never commit credentials or pasted dumps
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+.secrets/
+secrets/
+attached_assets/Pasted-*.txt
+.migration-backup/
